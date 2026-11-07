@@ -2,7 +2,7 @@
 
 Screws, bearings, and pins for one actuator. The motor and the encoder are not on this list. Printed parts are in `cad/actuator_print.zip`.
 
-The disc bearings are the leftover elbow 6704-2RS parts. Measured 19.1 × 26.7 × 3.8 mm. The catalog size is 20 × 27 × 4. The journals are Ø19.0 so those bores slide on.
+The disc bearings are the leftover elbow 6704-2RS parts. Measured 19.1 × 26.7 × 3.8 mm. The catalog size is 20 × 27 × 4. The journals are drawn Ø20.03 mm. A 19.0 mm file printed at 18.5 mm, so this size prints at 19.5 mm.
 
 ## Bearings
 

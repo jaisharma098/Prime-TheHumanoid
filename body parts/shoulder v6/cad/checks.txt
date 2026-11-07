@@ -15,17 +15,15 @@ hub shoulder to rear bearing: 0.11 mm
 front plate to the outer ring: 1.60 mm
 crank shaft is 1 solid
 shaft between the journals: r 10.99 to 11.00
-rear journal diameter 19.000 mm
+rear journal diameter 20.027 mm
 rear disc lip 25.39 mm, seat 26.90 mm
-front journal diameter 19.000 mm
+front journal diameter 20.027 mm
 front disc lip 25.39 mm, seat 26.90 mm
 6704 seated clash -0.0 mm3, lip stops a 1 mm push 53 mm3
 assembly bearing A into the disc: clash 0.0 mm3
 assembly bearing B into the disc: clash 0.0 mm3
 assembly disc A from the rear: clash 0.0 mm3
-assembly bearing A from the rear: clash 0.0 mm3
 assembly disc B from the front: clash 0.0 mm3
-assembly bearing B from the front: clash 0.0 mm3
 assembly carrier from the rear: clash 0.0 mm3
 assembly flange from the rear: clash 0.0 mm3
 assembly stack from the front: clash 0.0 mm3

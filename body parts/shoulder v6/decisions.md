@@ -43,7 +43,7 @@ Print from `cad/actuator_print.zip`. Keep the v4 parts that are not in this list
 | 02 Ring pins, all 46 | 41 mm long. The v4 pins are 37 mm and stop short of the cover |
 | 03 Cycloid disc A | Rear lip and 6704 seat |
 | 04 Cycloid disc B | Rear lip and 6704 seat |
-| 07 Crank shaft | Journals Ø19.0 for the measured 19.1 mm bore |
+| 07 Crank shaft | Journals drawn Ø20.03 so they print at 19.5. The 19.0 mm file printed at 18.5 |
 | 08 Rear carrier | Hub shoulder, tapped pin ends |
 | 15 Front cover | Pin angle, Ø44 abutment |
 | 19 Crank flange | One piece: the motor disc and the sleeve that stops the rear cage |

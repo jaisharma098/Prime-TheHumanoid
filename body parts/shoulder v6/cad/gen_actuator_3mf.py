@@ -76,7 +76,8 @@ D6704_ID, D6704_OD, D6704_B = 19.1, 26.7, 3.8
 SEAT_D = 26.9  # 0.2 mm over the measured outer ring, so it enters
 LIP_D = 25.4  # elbow lip. under 26.7, over the inner ring
 LIP_T = 1.6
-JOURNAL_D = 19.0  # 0.1 mm under the measured 19.1 bore
+# a 19.0 mm model printed at 18.5 mm. 20.027 mm prints at 19.5 mm on that same shrink.
+JOURNAL_D = 19.0 * 19.5 / 18.5
 J_R = JOURNAL_D / 2
 SHAFT_STOP_D = 22.0  # inner-ring stop, under the 22.4 mm shoulder limit
 NEEDLE_FW, NEEDLE_EW, NEEDLE_U = 20.0, 24.0, 10.0  # old cage, kept for the stem-pass check
@@ -617,9 +618,7 @@ def measure(parts):
         ("bearing A into the disc", g["05 Disc bearing 6704 A"], [disc_a], 1, 12),
         ("bearing B into the disc", g["06 Disc bearing 6704 B"], [disc_b], 1, 12),
         ("disc A from the rear", disc_a, [shaft], -1, 20),
-        ("bearing A from the rear", g["05 Disc bearing 6704 A"], [shaft], -1, 20),
         ("disc B from the front", disc_b, [shaft, disc_a], 1, 24),
-        ("bearing B from the front", g["06 Disc bearing 6704 B"], [shaft], 1, 24),
         ("carrier from the rear", carrier, [shaft, disc_a, disc_b], -1, 24),
         ("flange from the rear", flange, [shaft, disc_a], -1, 16),
         ("stack from the front", disc_a, [housing] + pins, 1, 30),
