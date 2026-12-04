@@ -13,6 +13,7 @@ screws inside the parts they pass through: clash 0.0 mm3
 M2 head ends z 3.05, flange face z 3.30, bearing starts z 4.00
 hub shoulder to rear bearing: 0.11 mm
 front plate to the outer ring: 1.60 mm
+carrier pin stickout 22.50 mm
 crank shaft is 1 solid
 shaft between the journals: r 10.99 to 11.00
 rear journal diameter 20.027 mm
@@ -32,12 +33,22 @@ shaft vs 03 Cycloid disc A: clash 0.0 mm3
 shaft vs 04 Cycloid disc B: clash 0.0 mm3
 shaft vs 08 Rear carrier: clash 0.0 mm3
 shaft vs 21 Front washer: clash 0.0 mm3
+carrier vs 23 Front plate and hub: clash 0.0 mm3
+carrier vs 15 Front cover: clash 0.0 mm3
+rear plate is 1 solid
+rear plate thickness 16.30 mm
+hex pocket depth 8.00 mm
+magnet hole depth 2.00 mm
+rotor in the rear plate: clash 0.0 mm3
+chip to magnet cover: 1.45 mm
+rear plate pocket: clash 0.0 mm3, floor 19 mm3, rib 59 mm3
 solid part 1: 211 g
 solid part 2: 30 g
-solid part 8: 19 g
-solid part 15: 92 g
+solid part 8: 20 g
+solid part 13: 69 g
+solid part 15: 91 g
 solid part 23: 12 g
-solid PETG 697 g
+solid PETG 582 g
 fit-check print is solid. no infill estimate.
 arm face z 57.0 mm, was 53.0 on v4
 bed plate 1: 9 parts

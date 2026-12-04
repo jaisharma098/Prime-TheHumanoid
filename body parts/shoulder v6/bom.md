@@ -29,7 +29,7 @@ The eight Ø6 output pins are part of the rear carrier. They are not bought sepa
 | 8 | Countersunk screw, ISO 10642 | M3 × 6 | Front plate to the output pin ends. |
 | 4 | Countersunk screw, ISO 10642 | M3 × 8 | Bearing retainer to the housing. |
 | 1 | Socket head cap screw, ISO 4762 | M4 × 12 | Front washer to the crank nose. Holds the front needle cage. |
-| 8 | Socket head cap screw, ISO 4762 | M3 × 25 | Rear plate to the housing. Circle diameter 99 mm. |
+| 8 | Socket head cap screw, ISO 4762 | M3 × 22 | Rear plate to the housing. Circle diameter 99 mm. The plate is 16.3 mm thick, so 5.7 mm of thread enters the housing. |
 | 8 | Socket head cap screw, ISO 4762 | M3 × 12 | Front cover to the housing. Same circle. |
 | 6 | Socket head cap screw, ISO 4762 | M5, length set by the arm | Arm to the flange. Circle diameter 52 mm. |
 
@@ -37,4 +37,4 @@ ISO 10642 length includes the head. Use one grade for the steel screws, 12.9. Th
 
 ## Filament
 
-PETG for the fit-check print. Solid mass is 698 g, of which the housing is 211 g and the cover is 92 g. A sparse housing is an estimate, not the solid mass.
+PETG for the fit-check print. Solid mass is 582 g, of which the housing is 211 g, the cover is 91 g, and the rear plate is 69 g. A sparse housing is an estimate, not the solid mass.

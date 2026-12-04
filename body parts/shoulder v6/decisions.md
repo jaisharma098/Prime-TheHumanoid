@@ -24,6 +24,10 @@ The disc bearings are the leftover 6704-2RS parts, measured 19.1 × 26.7 × 3.8 
 
 The arm face moved from 53 mm to 57 mm so the retainer fits between the rear bearing and the rear carrier. The arm flange itself is the same shape.
 
+The carrier pins stick out 22.5 mm from the front face of the rear plate. The old 19.5 mm tips stopped 0.75 mm into the front plate. The new tips pass through that plate and stop 0.9 mm past its front face. The front plate holes are through. The cover has a pocket at each pin so the tip and the M3 head clear the cover wall. Reprint the carrier, the front plate, and the cover for this change. The shaft, discs, housing, and flange stay as they are.
+
+The rear plate no longer stacks a magnet bore on top of a hex bore. The hex pocket is 8 mm deep from the motor face, Ø21.1. The magnet hole is the next 2 mm, Ø11, so the magnet still has 0.5 mm of radial clearance. Together that is 10 mm. The old bores ran about 13.4 mm, and the plate was 19.4 mm thick. It is now 16.3 mm. The disc is hollow: a 2.2 mm floor on the bed, a hex wall, eight 4 mm ribs, a 3 mm clamp ring at the housing, and a boss around each motor screw and each housing screw. The eight housing screws are M3 × 22. Reprint the rear plate.
+
 ## Build order
 
 1. Rear cage onto the rear journal, from the back. Front cage on from the front. Washer and M4. Then the flange, three M3s, then four M2s into the rotor.
@@ -49,10 +53,11 @@ Print from `cad/actuator_print.zip`. Keep the v4 parts that are not in this list
 | 19 Crank flange | One piece: the motor disc and the sleeve that stops the rear cage |
 | 21 Front washer | New. Stops the front cage |
 | 23 Front plate and hub | Outer-ring clearance, countersinks, Ø29.4 hub |
+| 13 Rear plate | 8 mm hex pocket, 2 mm magnet hole, hollow disc. 16 mm thick |
 | 27 Bearing retainer | New |
 | 31 Fit coupon | Try one 61906 and one cage before the housing |
 
-Keep the rear plate, the encoder lid, the arm flange, and the cross pin. The new discs replace the v4 discs.
+Keep the encoder lid, the arm flange, and the cross pin. The new discs replace the v4 discs.
 
 ## Not run
 

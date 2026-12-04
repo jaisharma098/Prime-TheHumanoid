@@ -107,11 +107,30 @@ Z_RETAINER = (13.05, 15.65)
 Z_REAR_PLATE = (17.3, 19.8)
 Z_CRANK_FLANGE = (0.20, 3.30)
 
-# measured LA8308. z = 0 is the hub face.
+# measured LA8308. z = 0 is the hub face. the mount face is MOUNT.
+# an october note stacked a 6.7 mm hex and a 6.5 mm cover, 13.2 mm together.
+# the plate now gives the hex 8 mm and the magnet hole the other 2 mm.
 MOUNT = -27.5
-COVER_FACE = MOUNT - 13.2
-LID_OUTER = COVER_FACE - 6.2
+HEX_AF = 17.3
+HEX_STAND = 6.7
+HEX_POCKET = 8.0
+HEX_BORE_R = 10.55  # Ø21.1, 0.5 mm outside the 20.1 mm corners
+MAGNET_R = 5.0
+MAGNET_BORE_R = 5.5  # Ø11, 0.5 mm outside the Ø10 cover
+MAGNET_POCKET = 2.0
+ENC_Z = 6.3  # encoder pocket ends here. the magnet hole starts at this face
+PLATE_T = ENC_Z + MAGNET_POCKET + HEX_POCKET
+LID_OUTER = MOUNT - PLATE_T
+COVER_FACE = LID_OUTER + ENC_Z + 0.35  # 0.35 mm inside the magnet hole
 OD_R = 52.0
+SKIN = 2.2  # rear-plate floor on the bed. a load wall is at least 1.35 mm
+HUB_R = 33.0
+RIM_R = 46.5  # housing bore is r 47, so the bolt face stays whole
+RIM_T = 3.0  # clamp ring left at the motor face
+HEX_WALL_R = 13.2  # 2.65 mm of wall outside the hex bore
+LID_SCREW_Z = 7.0  # lid screws end at z 6, so the pocket starts above them
+RIB_T = 4.0
+MOTOR_BOSS_R = 7.6  # reaches the hex wall and the ribs beside the motor screw
 
 STEM_R = 8.0
 NOSE_R = 6.0
@@ -197,6 +216,14 @@ def extrude_polygon(pts, z0, z1):
     if area < 0:
         arr = arr[::-1]
     return Manifold.extrude(CrossSection([arr]), z1 - z0).translate((0, 0, z0))
+
+
+def rim_pad(angle, z0, z1):
+    """Sector of the bolt rim around one housing screw. The arc stays on the od."""
+    half = 8.0
+    pts = [polar(RIM_R, angle - half), polar(RIM_R, angle + half)]
+    pts += [polar(OD_R, angle + half - 2 * half * i / 4) for i in range(5)]
+    return extrude_polygon(pts, z0, z1)
 
 
 def hex_prism(across_flats, z0, z1):
@@ -309,7 +336,7 @@ def build():
         add(f"29.{i + 1} Screw M3 flange to shaft", "52100 bearing steel", screw)
     add("19 Crank flange", "20MnCr5", flange)
 
-    pin_end = Z_FRONT_PLATE[1] - 2.05  # ends before the countersink
+    pin_end = Z_REAR_PLATE[1] + 22.5  # was 19.5 mm out of the plate, 3 mm short of the front plate
     pins = pattern(lambda a: cyl(OUT_PIN_R, Z_REAR_PLATE[0], pin_end, *polar(OUT_R, a)), every(OUT_N))
     plate = tube(36, HUB_RI, *Z_REAR_PLATE)
     hub_j = tube(HUB_RO, HUB_RI, Z_BRG_REAR[0], Z_BRG_REAR[1] + 0.10)
@@ -317,7 +344,7 @@ def build():
     carrier = pins + plate + hub_j + hub_s
     for a in every(OUT_N):
         x, y = polar(OUT_R, a)
-        carrier = carrier - cyl(1.25, pin_end - 5.2, pin_end + 0.2, x, y)
+        carrier = carrier - cyl(1.25, pin_end - 6.0, pin_end + 0.2, x, y)
     add("08 Rear carrier", "20MnCr5", carrier)
 
     retainer = tube(40.0, HSG_ABUT_R, *Z_RETAINER)
@@ -339,11 +366,10 @@ def build():
     front = front - cyl(2.05, -22, 22).rotate((0, -90, 0)).translate((0, 0, (Z_ARM[0] + Z_ARM[1]) / 2))
     for i, a in enumerate(every(OUT_N)):
         x, y = polar(OUT_R, a)
-        front = front - cyl(OUT_PIN_R + CLEAR, Z_FRONT_PLATE[0] - 0.2, pin_end, x, y)
-        front = front - cyl(1.7, pin_end - 0.2, Z_FRONT_PLATE[1] + 0.2, x, y)
+        front = front - cyl(OUT_PIN_R + CLEAR, Z_FRONT_PLATE[0] - 0.2, Z_FRONT_PLATE[1] + 0.2, x, y)
         front = front - cone(M3_DK / 2, 1.6, Z_FRONT_PLATE[1] - 1.95, Z_FRONT_PLATE[1] + 0.05, x, y)
-        screw = cone(M3_DK / 2 - 0.2, 1.4, Z_FRONT_PLATE[1] - 1.8, Z_FRONT_PLATE[1] - 0.05, x, y)
-        screw = screw + cyl(1.05, pin_end - 4.8, pin_end - 0.15, x, y)
+        screw = cone(M3_DK / 2 - 0.2, 1.4, pin_end + 0.15, pin_end + 1.55, x, y)
+        screw = screw + cyl(1.05, pin_end - 5.5, pin_end + 0.2, x, y)
         add(f"24.{i + 1} Screw M3 pin plate", "52100 bearing steel", screw)
     add("23 Front plate and hub", "20MnCr5", front)
 
@@ -357,6 +383,8 @@ def build():
     cover = cover - cyl(HSG_ABUT_R, Z_BRG_FRONT[1], Z_ARM[0] + 0.2)
     for a in every(ZP, PIN_ANG):
         cover = cover - cyl(PIN_HOLE_R, Z_HOUSING_END - 0.2, Z_FRONT_PLATE[1] + 0.3, *polar(PIN_R, a))
+    for a in every(OUT_N):
+        cover = cover - cyl(3.7, Z_BRG_FRONT[0] - 0.2, pin_end + 2.0, *polar(OUT_R, a))
     cover = cover - holes(49.5, 3.4, Z_HOUSING_END - 0.2, Z_HOUSING_END + 6, every(8, 22.5))
     add("15 Front cover", "6082-T6", cover)
 
@@ -370,20 +398,37 @@ def build():
 
     stator = cyl(46, MOUNT, 0) - cyl(8, MOUNT - 1, 1)
     add("11 LA8308 stator", "Motor envelope", stator)
-    bell = cyl(46, -3, 0) + hex_prism(17.3, MOUNT - 6.7, MOUNT) + cyl(5, COVER_FACE, MOUNT - 6.6)
+    bell = (cyl(46, -3, 0)
+            + hex_prism(HEX_AF, MOUNT - HEX_STAND, MOUNT)
+            + cyl(MAGNET_R, COVER_FACE, MOUNT - HEX_STAND + 0.1))
     bell = bell - holes(M2_R, 2.1, -6.0, 0.3, every(4))
     add("12 LA8308 rotor", "Motor envelope", bell)
 
     lead = 180.0
     enc = ((12.0, 45.0), (12.0, 225.0), (9.5, 135.0), (9.5, 315.0))
-    z_face = MOUNT - LID_OUTER
+    z_face = PLATE_T
     lid = cyl(29.9, 0, 2) - cyl(18, 0.5, 2.1)
     lid = lid - box(24, 31, -2, 2, -1, 3) - box(24, 31, -7.5, 7.5, -1, 3).rotate((0, 0, lead))
     lid = lid - holes(27, 2.4, -0.2, 2.2, every(4, 45))
-    plate_e = cyl(OD_R, 0, 2) + cyl(OD_R, 1.99, z_face)
+    plate_e = cyl(OD_R, 0, z_face)
     plate_e = plate_e - cyl(30.05, -1, 2)
     plate_e = plate_e - box(-15.3, 15.3, -15.3, 15.3, 1.9, 6.3)
-    plate_e = plate_e - cyl(5.5, 6.0, 12.7) - cyl(10.55, 12.2, z_face + 0.1)
+    # 8 mm hex bore from the motor face, then 2 mm of Ø11 so the magnet still fits.
+    plate_e = plate_e - cyl(MAGNET_BORE_R, ENC_Z - 0.05, ENC_Z + MAGNET_POCKET)
+    plate_e = plate_e - cyl(HEX_BORE_R, z_face - HEX_POCKET, z_face + 0.1)
+    # the annulus, the hub above the lid screws, and the middle of the rim are empty.
+    plate_e = plate_e - tube(RIM_R, HUB_R, SKIN, z_face + 0.1)
+    plate_e = plate_e - tube(HUB_R, HEX_WALL_R, LID_SCREW_Z, z_face + 0.1)
+    plate_e = plate_e - tube(OD_R + 1, RIM_R - 0.05, SKIN, z_face - RIM_T)
+    ribs = pattern(
+        lambda a: box(HEX_WALL_R - 1.0, RIM_R + 1.5, -RIB_T / 2, RIB_T / 2, SKIN, z_face).rotate((0, 0, a)),
+        every(8, 22.5),
+    )
+    plate_e = plate_e + ribs
+    for a in every(4, 45):
+        plate_e = plate_e + cyl(MOTOR_BOSS_R, LID_SCREW_Z - 0.1, z_face, *polar(20.0, a))
+    for a in every(8, 22.5):
+        plate_e = plate_e + rim_pad(a, SKIN - 0.05, z_face)
     for r, a in enc:
         x, y = polar(r, a)
         plate_e = plate_e + cyl(3.5, 4.1, 6.4, x, y) - cyl(1.7, 4.0, 8.0, x, y)
@@ -392,7 +437,7 @@ def build():
     plate_e = plate_e - box(24, OD_R + 1, -7.5, 7.5, -1, 5.5).rotate((0, 0, lead))
     plate_e = plate_e - box(24, 36, -7.5, 7.5, -1, z_face + 0.2).rotate((0, 0, lead))
     for a in every(4, 45):
-        plate_e = plate_e - csk_hole(*polar(20, a), 8.0, 12.0, 4.0)
+        plate_e = plate_e - csk_hole(*polar(20, a), 8.0, z_face - 8.0 + 0.4, 4.0)
     plate_e = plate_e - holes(49.5, 3.4, -0.2, z_face + 0.2, every(8, 22.5))
     shift = (0, 0, LID_OUTER)
     add("13 Rear plate 6082-T6", "6082-T6", plate_e.translate(shift))
@@ -567,6 +612,10 @@ def measure(parts):
     if outer_gap is None or outer_gap < 1.0:
         problems.append(f"front plate to outer ring: {outer_gap}, wanted 1.00 to 3")
 
+    stick = bbox(carrier)[5] - Z_REAR_PLATE[1]
+    report.append(f"carrier pin stickout {stick:.2f} mm")
+    if abs(stick - 22.5) > 0.05:
+        problems.append(f"carrier pin stickout: {stick:.2f}, wanted 22.50 to 22.50")
     shells = len([s for s in shaft.decompose() if s.volume() > 1])
     report.append(f"crank shaft is {shells} solid")
     if shells != 1:
@@ -619,7 +668,7 @@ def measure(parts):
         ("bearing B into the disc", g["06 Disc bearing 6704 B"], [disc_b], 1, 12),
         ("disc A from the rear", disc_a, [shaft], -1, 20),
         ("disc B from the front", disc_b, [shaft, disc_a], 1, 24),
-        ("carrier from the rear", carrier, [shaft, disc_a, disc_b], -1, 24),
+        ("carrier from the rear", carrier, [shaft, disc_a, disc_b, front], -1, 24),
         ("flange from the rear", flange, [shaft, disc_a], -1, 16),
         ("stack from the front", disc_a, [housing] + pins, 1, 30),
     )
@@ -633,6 +682,82 @@ def measure(parts):
         report.append(f"shaft vs {name}: clash {hit:.1f} mm3")
         if hit > 1.0:
             problems.append(f"shaft hits {name}: {hit:.1f} mm3, wanted 0 to 1")
+    for name in ("23 Front plate and hub", "15 Front cover"):
+        hit = ix(carrier, g[name])
+        report.append(f"carrier vs {name}: clash {hit:.1f} mm3")
+        if hit > 1.0:
+            problems.append(f"carrier hits {name}: {hit:.1f} mm3, wanted 0 to 1")
+
+    plate = g["13 Rear plate 6082-T6"]
+    rotor = g["12 LA8308 rotor"]
+    chip = g["17 Encoder chip"]
+    plate_shells = len([s for s in plate.decompose() if s.volume() > 1])
+    report.append(f"rear plate is {plate_shells} solid")
+    if plate_shells != 1:
+        problems.append(f"rear plate solids: {plate_shells}, wanted 1 to 1")
+    thick = bbox(plate)[5] - bbox(plate)[2]
+    report.append(f"rear plate thickness {thick:.2f} mm")
+    if abs(thick - PLATE_T) > 0.15:
+        problems.append(f"rear plate thickness: {thick:.2f}, wanted {PLATE_T:.2f} to {PLATE_T:.2f}")
+
+    def in_band(z, r_lo, r_hi):
+        """True when the center hole radius at z is inside the band."""
+        rad = radii_at(plate, z)
+        return bool(rad and r_lo <= rad[0] <= r_hi)
+
+    def bore_span(r_lo, r_hi):
+        """Axial length where the center hole radius sits in the band."""
+        z0, z1 = bbox(plate)[2] + 0.05, bbox(plate)[5] - 0.05
+        step = 0.25
+        hits = []
+        z = z0
+        while z < z1:
+            if in_band(z, r_lo, r_hi):
+                hits.append(z)
+            z += step
+        if len(hits) < 2:
+            return None
+
+        def edge(outside, inside):
+            for _ in range(12):
+                mid = 0.5 * (outside + inside)
+                if in_band(mid, r_lo, r_hi):
+                    inside = mid
+                else:
+                    outside = mid
+            return inside
+
+        return edge(hits[-1] + step, hits[-1]) - edge(hits[0] - step, hits[0])
+
+    hex_d = bore_span(10.2, 11.2)
+    mag_d = bore_span(5.2, 6.0)
+    report.append(f"hex pocket depth {hex_d:.2f} mm" if hex_d else "hex pocket missing")
+    report.append(f"magnet hole depth {mag_d:.2f} mm" if mag_d else "magnet hole missing")
+    if hex_d is None or abs(hex_d - HEX_POCKET) > 0.5:
+        problems.append(f"hex pocket: {hex_d}, wanted {HEX_POCKET - 0.5:.2f} to {HEX_POCKET + 0.5:.2f}")
+    if mag_d is None or abs(mag_d - MAGNET_POCKET) > 0.5:
+        problems.append(f"magnet hole: {mag_d}, wanted {MAGNET_POCKET - 0.5:.2f} to {MAGNET_POCKET + 0.5:.2f}")
+    hit = ix(rotor, plate)
+    report.append(f"rotor in the rear plate: clash {hit:.1f} mm3")
+    if hit > 1.0:
+        problems.append(f"rotor in the rear plate: {hit:.1f} mm3, wanted 0 to 1")
+    gap = bbox(rotor)[2] - bbox(chip)[5]
+    report.append(f"chip to magnet cover: {gap:.2f} mm")
+    if not 0.5 <= gap <= 2.0:
+        problems.append(f"chip to magnet cover: {gap:.2f}, wanted 0.50 to 2.00")
+    # angle 10 deg sits between the cable slot and the rib at 22.5 deg
+    pocket = cyl(2.0, LID_OUTER + SKIN + 0.5, MOUNT - 0.4, *polar(40.0, 10.0))
+    floor = cyl(2.0, LID_OUTER + 0.4, LID_OUTER + SKIN - 0.3, *polar(40.0, 10.0))
+    rib = cyl(1.2, LID_OUTER + SKIN + 0.5, MOUNT - 0.4, *polar(40.0, 22.5))
+    empty = ix(pocket, plate)
+    report.append(
+        f"rear plate pocket: clash {empty:.1f} mm3, floor {ix(floor, plate):.0f} mm3, rib {ix(rib, plate):.0f} mm3")
+    if empty > 1.0:
+        problems.append(f"rear plate pocket is not empty: {empty:.1f} mm3, wanted 0 to 1")
+    if ix(floor, plate) < 5.0:
+        problems.append("rear plate skin missing at r 40")
+    if ix(rib, plate) < 5.0:
+        problems.append("rear plate rib missing at a housing screw")
 
     for n, _, s in parts:
         if part_no(n) in PRINT_NOS and s.volume() < 10:
@@ -750,22 +875,27 @@ def draw_section(parts, path):
         ("06 Disc bearing 6704 B", "#222222"),
         ("03 Cycloid disc A", "#7d9a62"),
         ("04 Cycloid disc B", "#7d9a62"),
+        ("13 Rear plate 6082-T6", "#8e99a4"),
+        ("12 LA8308 rotor", "#5b7db1"),
+        ("16 Encoder lid", "#c4a574"),
+        ("17 Encoder chip", "#2e8b57"),
     )
     g = named(parts)
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.4))
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.4))
 
-    def outlines(solid):
-        # 90 deg about x turns the y = 0 plane into z = 0. slice y is -old z.
-        turned = solid.rotate((90, 0, 0))
+    def outlines(solid, turn=0.0):
+        """XZ outline. turn rotates about z first, so a rib can lie on the cut."""
+        turned = solid.rotate((0, 0, turn)).rotate((90, 0, 0))
         for poly in turned.slice(0.0).to_polygons():
             yield [p[0] for p in poly], [-p[1] for p in poly]
 
-    for ax, xlim, zlim, title in (
-        (axes[0], (-58, 58), (-2, 60), "section at y = 0"),
-        (axes[1], (-28, 28), (-1, 22), "flange, collar, bearing seat"),
+    for ax, xlim, zlim, title, turn in (
+        (axes[0], (-58, 58), (-2, 60), "section at y = 0", 0.0),
+        (axes[1], (-28, 28), (-1, 22), "flange, collar, bearing seat", 0.0),
+        (axes[2], (-56, 56), (-46, -24), "rear plate at y = 0", 0.0),
     ):
         for name, color in show:
-            for xs, zs in outlines(g[name]):
+            for xs, zs in outlines(g[name], turn):
                 ax.fill(xs, zs, facecolor=color, edgecolor="black", lw=0.3, alpha=0.85, closed=True)
         ax.set_xlim(*xlim)
         ax.set_ylim(*zlim)
@@ -800,9 +930,9 @@ def main():
     heavy = {}
     for n, _, s in parts:
         key = part_no(n)
-        if key in (1, 2, 8, 15, 23):
+        if key in (1, 2, 8, 13, 15, 23):
             heavy[key] = heavy.get(key, 0.0) + s.volume()
-    for key in (1, 2, 8, 15, 23):
+    for key in (1, 2, 8, 13, 15, 23):
         report.append(f"solid part {key}: {heavy.get(key, 0.0) / 1000.0 * PETG:.0f} g")
     report.append(f"solid PETG {solid_g:.0f} g")
     report.append("fit-check print is solid. no infill estimate.")
